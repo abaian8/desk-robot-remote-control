@@ -7,11 +7,13 @@ import '../theme/app_colors.dart';
 class RobotHeader extends StatelessWidget {
   final bool isConnected;
   final String deviceName;
+  final VoidCallback? onBluetoothTapped;
 
   const RobotHeader({
     super.key,
     this.isConnected = false,
     this.deviceName = 'Not Connected',
+    this.onBluetoothTapped,
   });
 
   @override
@@ -22,7 +24,10 @@ class RobotHeader extends StatelessWidget {
         children: [
           _TitleColumn(isConnected: isConnected, deviceName: deviceName),
           const Spacer(),
-          _BluetoothButton(isConnected: isConnected),
+          _BluetoothButton(
+            isConnected: isConnected,
+            onTap: onBluetoothTapped,
+          ),
         ],
       ),
     );
@@ -83,26 +88,30 @@ class _TitleColumn extends StatelessWidget {
 
 class _BluetoothButton extends StatelessWidget {
   final bool isConnected;
+  final VoidCallback? onTap;
 
-  const _BluetoothButton({required this.isConnected});
+  const _BluetoothButton({required this.isConnected, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final iconColor = isConnected ? AppColors.primary : AppColors.textMuted;
     final icon = isConnected ? Icons.bluetooth_connected_rounded : Icons.bluetooth_disabled_rounded;
 
-    return Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.border),
-        boxShadow: isConnected
-            ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 12)]
-            : null,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: AppColors.border),
+          boxShadow: isConnected
+              ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 12)]
+              : null,
+        ),
+        child: Icon(icon, color: iconColor, size: 22),
       ),
-      child: Icon(icon, color: iconColor, size: 22),
     );
   }
 }
